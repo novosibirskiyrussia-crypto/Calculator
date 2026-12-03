@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.12-4285F4?logo=jetpackcompose&logoColor=white"/>
   <img src="https://img.shields.io/badge/Material%203-You-6750A4"/>
   <img src="https://img.shields.io/badge/minSDK-26-green"/>
-  <img src="https://img.shields.io/badge/license-MIT-blue"/>
+  <img src="https://img.shields.io/badge/license-Apache%202.0-blue"/>
 </p>
 
 <p align="center">

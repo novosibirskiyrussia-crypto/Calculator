@@ -15,19 +15,19 @@ private val EN = Strings(
     "Settings", "Theme", "Auto", "Light", "Dark", "Material You", "Accent", "Language", "Angle unit",
     "DEG", "RAD", "Liquid Glass", "Translucent panels over a blurred background",
     "Invalid expression", "Division by zero", "Out of domain", "Number too large",
-    "Material Calculator · MIT"
+    "Material Calculator · Apache 2.0"
 )
 private val RU = Strings(
     "Настройки", "Тема", "Авто", "Светлая", "Тёмная", "Material You", "Акцент", "Язык", "Углы",
     "Град", "Рад", "Liquid Glass", "Полупрозрачные панели поверх размытого фона",
     "Ошибка выражения", "Деление на ноль", "Вне области определения", "Слишком большое число",
-    "Material Calculator · MIT"
+    "Material Calculator · Apache 2.0"
 )
 private val UK = Strings(
     "Налаштування", "Тема", "Авто", "Світла", "Темна", "Material You", "Акцент", "Мова", "Кути",
     "Град", "Рад", "Liquid Glass", "Напівпрозорі панелі поверх розмитого фону",
     "Помилка виразу", "Ділення на нуль", "Поза областю визначення", "Занадто велике число",
-    "Material Calculator · MIT"
+    "Material Calculator · Apache 2.0"
 )
 
 fun stringsFor(lang: Lang): Strings = when (lang) {

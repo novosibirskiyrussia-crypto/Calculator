@@ -25,7 +25,7 @@
 - π, e, √, x², xʸ, n!, 1/x, %, brackets, implicit multiplication (`2π`, `3(4+1)`)
 - 📐 **DEG / RAD** toggle
 - ⚡ **Live result preview** as you type
-- 🌍 **3 languages** — EN / RU / UK, instant switching
+- 🌍 **3 languages** — EN / RU / UA, instant switching
 - 🌗 Light / dark / auto theme + 8 custom accent colors
 - 🌀 Spring animations + haptic feedback
 - ⌨️ Hardware keyboard support

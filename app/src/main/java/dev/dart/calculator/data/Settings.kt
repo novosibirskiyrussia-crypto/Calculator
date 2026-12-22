@@ -21,6 +21,7 @@ data class Settings(
     val dynamic: Boolean = true,
     val accent: Int = ACCENTS[0],
     val glass: Boolean = true,
+    val nothingTheme: Boolean = false,
     val angleMode: AngleMode = AngleMode.DEG,
     val lang: Lang = Lang.RU
 )
@@ -35,6 +36,7 @@ class SettingsRepo(context: Context) {
         val dynamic = booleanPreferencesKey("dynamic")
         val accent = intPreferencesKey("accent")
         val glass = booleanPreferencesKey("glass")
+        val nothingTheme = booleanPreferencesKey("nothing_theme")
         val angle = stringPreferencesKey("angle")
         val lang = stringPreferencesKey("lang")
     }
@@ -46,6 +48,7 @@ class SettingsRepo(context: Context) {
             dynamic = p[K.dynamic] ?: d.dynamic,
             accent = p[K.accent] ?: d.accent,
             glass = p[K.glass] ?: d.glass,
+            nothingTheme = p[K.nothingTheme] ?: d.nothingTheme,
             angleMode = runCatching { AngleMode.valueOf(p[K.angle]!!) }.getOrDefault(d.angleMode),
             lang = runCatching { Lang.valueOf(p[K.lang]!!) }.getOrDefault(d.lang)
         )
@@ -57,6 +60,7 @@ class SettingsRepo(context: Context) {
             it[K.dynamic] = s.dynamic
             it[K.accent] = s.accent
             it[K.glass] = s.glass
+            it[K.nothingTheme] = s.nothingTheme
             it[K.angle] = s.angleMode.name
             it[K.lang] = s.lang.name
         }

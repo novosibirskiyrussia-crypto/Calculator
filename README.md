@@ -2,7 +2,7 @@
 
 <p align="center">
   A beautiful native Android calculator built with <b>Kotlin</b> + <b>Jetpack Compose</b> + <b>Material 3</b>.<br/>
-  Material You dynamic color, a "Liquid Glass" mode, and a full scientific engine — no WebView, no HTML.
+  Material You dynamic color, Nothing design, a "Liquid Glass" mode, and a full scientific engine — no WebView, no HTML.
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.12-4285F4?logo=jetpackcompose&logoColor=white"/>
   <img src="https://img.shields.io/badge/Material%203-You-6750A4"/>
   <img src="https://img.shields.io/badge/minSDK-26-green"/>
-  <img src="https://img.shields.io/badge/license-Apache%202.0-blue"/>
+  <img src="https://img.shields.io/badge/license-GPL%203.0-blue"/>
 </p>
 
 <p align="center">
@@ -20,6 +20,7 @@
 ## ✨ Features
 
 - 🎨 **Material You 3** — dynamic color from your wallpaper (Android 12+)
+- 🖤 **Nothing Design** — monochrome black & white theme inspired by Nothing Phone
 - 🫧 **Liquid Glass** — animated blurred background + translucent panels
 - 🧠 **Scientific mode** with `2nd` shift: inverse trig, `eˣ`, `10ˣ`
 - π, e, √, x², xʸ, n!, 1/x, %, brackets, implicit multiplication (`2π`, `3(4+1)`)
@@ -54,7 +55,7 @@ git clone https://github.com/novosibirskiyrussia-crypto/Calculator.git
 cd MaterialCalculator
 
 # point Gradle at your SDK
-echo "sdk.dir=/path/to/Android/sdk" > local.properties   # Windows: sdk.dir=C\:\\Android\\sdk
+echo "sdk.dir=/path/to/Android/sdk" > local.properties   # Windows: sdk.dir=C\\:\\\\Android\\\\sdk
 
 ./gradlew assembleDebug        # Windows: gradlew.bat assembleDebug
 
@@ -62,14 +63,16 @@ echo "sdk.dir=/path/to/Android/sdk" > local.properties   # Windows: sdk.dir=C\:\
 
 ## 📜 License
 
-Licensed under the **Apache License, Version 2.0** (the "License");
+Licensed under the **GNU General Public License v3.0** (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
-    http://www.apache.org/licenses/LICENSE-2.0
+    https://www.gnu.org/licenses/gpl-3.0.txt
 
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
 
 Copyright 2026 dart

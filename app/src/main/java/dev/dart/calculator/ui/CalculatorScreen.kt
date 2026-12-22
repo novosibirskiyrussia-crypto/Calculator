@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -246,13 +247,21 @@ private fun CalcButton(
         Kind.EQ -> cs.onPrimary
         Kind.DANGER -> cs.onErrorContainer
     }
-    if (glass && kind != Kind.EQ) bg = bg.copy(alpha = 0.55f)
+    
+    // Liquid Glass: more translucent with subtle border
+    if (glass && kind != Kind.EQ) {
+        bg = bg.copy(alpha = 0.35f)
+    }
+    
+    val border = if (glass) {
+        BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.6f))
+    } else null
 
     Surface(
         shape = RoundedCornerShape(radius),
         color = bg,
         contentColor = fg,
-        border = if (glass) BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.45f)) else null,
+        border = border,
         modifier = modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clickable(interactionSource = interaction, indication = null) {
@@ -274,14 +283,34 @@ private fun GlassBackground(a: Color, b: Color, c: Color) {
         infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Reverse),
         label = "t"
     )
+    val t2 by tr.animateFloat(
+        0f, 1f,
+        infiniteRepeatable(tween(15000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "t2"
+    )
     val bg = MaterialTheme.colorScheme.background
-    Canvas(Modifier.fillMaxSize().blur(70.dp)) {
+    Canvas(Modifier.fillMaxSize().blur(80.dp)) {
         drawRect(bg)
-        drawCircle(a.copy(alpha = 0.55f), size.minDimension * 0.55f,
-            Offset(size.width * (0.15f + 0.6f * t), size.height * 0.18f))
-        drawCircle(b.copy(alpha = 0.45f), size.minDimension * 0.50f,
-            Offset(size.width * (0.85f - 0.5f * t), size.height * 0.45f))
-        drawCircle(c.copy(alpha = 0.40f), size.minDimension * 0.45f,
-            Offset(size.width * 0.30f, size.height * (0.75f + 0.15f * t)))
+        // Larger, more dynamic glass blobs
+        drawCircle(
+            a.copy(alpha = 0.60f),
+            size.minDimension * 0.65f,
+            Offset(size.width * (0.10f + 0.7f * t), size.height * 0.15f)
+        )
+        drawCircle(
+            b.copy(alpha = 0.50f),
+            size.minDimension * 0.55f,
+            Offset(size.width * (0.90f - 0.6f * t2), size.height * 0.40f)
+        )
+        drawCircle(
+            c.copy(alpha = 0.45f),
+            size.minDimension * 0.50f,
+            Offset(size.width * 0.25f, size.height * (0.80f + 0.15f * t))
+        )
+        drawCircle(
+            a.copy(alpha = 0.30f),
+            size.minDimension * 0.40f,
+            Offset(size.width * 0.70f, size.height * (0.10f + 0.3f * t2))
+        )
     }
 }

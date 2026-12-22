@@ -46,25 +46,34 @@ fun SettingsSheet(
                 ToggleRow(l.dynamic, s.dynamic) { onChange(s.copy(dynamic = it)) }
             }
 
-            Section(l.accent)
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                ACCENTS.forEach { col ->
-                    val selected = !s.dynamic && s.accent == col
-                    Box(
-                        Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(Color(col))
-                            .border(
-                                if (selected) 3.dp else 0.dp,
-                                MaterialTheme.colorScheme.onSurface,
-                                CircleShape
-                            )
-                            .clickable { onChange(s.copy(accent = col, dynamic = false)) }
-                    )
+            ToggleRow(l.nothingTheme, s.nothingTheme) { onChange(s.copy(nothingTheme = it)) }
+            Text(
+                l.nothingHint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            if (!s.nothingTheme) {
+                Section(l.accent)
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ACCENTS.forEach { col ->
+                        val selected = !s.dynamic && s.accent == col
+                        Box(
+                            Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(Color(col))
+                                .border(
+                                    if (selected) 3.dp else 0.dp,
+                                    MaterialTheme.colorScheme.onSurface,
+                                    CircleShape
+                                )
+                                .clickable { onChange(s.copy(accent = col, dynamic = false)) }
+                        )
+                    }
                 }
             }
 

@@ -3,31 +3,42 @@ package dev.dart.calculator.ui
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.dart.calculator.R
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
+import dev.dart.calculator.CalcTab
 import dev.dart.calculator.CalcViewModel
 import dev.dart.calculator.UiState
 import dev.dart.calculator.logic.AngleMode
@@ -45,15 +56,60 @@ private val basicRows = listOf(
 @Composable
 fun CalculatorScreen(vm: CalcViewModel, st: UiState) {
     val cs = MaterialTheme.colorScheme
-    val l = stringsFor(st.settings.lang)
     val glass = st.settings.glass
+    val backdrop = rememberLayerBackdrop()
+
+    Box(Modifier.fillMaxSize().background(cs.background)) {
+        MaterialYouBackground(cs, Modifier.layerBackdrop(backdrop))
+
+        Column(Modifier.fillMaxSize().systemBarsPadding()) {
+            when (st.tab) {
+                CalcTab.CALCULATOR -> CalculatorTab(vm, st, glass, backdrop, Modifier.weight(1f))
+                CalcTab.SETTINGS -> SettingsTab(
+                    st.settings, stringsFor(st.settings.lang),
+                    onChange = { vm.setSettings(it) }, modifier = Modifier.weight(1f)
+                )
+                CalcTab.ABOUT -> AboutTab(st, stringsFor(st.settings.lang), Modifier.weight(1f))
+            }
+            CalcBottomBar(st, glass, backdrop) { vm.selectTab(it) }
+        }
+    }
+}
+
+/** Solid background with Material You style geometric shapes */
+@Composable
+private fun MaterialYouBackground(cs: ColorScheme, modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxSize()) {
+        drawRect(cs.background)
+        drawCircle(
+            cs.primary.copy(alpha = 0.10f),
+            radius = size.minDimension * 0.45f,
+            center = Offset(size.width * 0.15f, size.height * 0.12f)
+        )
+        drawCircle(
+            cs.tertiary.copy(alpha = 0.08f),
+            radius = size.minDimension * 0.55f,
+            center = Offset(size.width * 0.95f, size.height * 0.45f)
+        )
+        drawCircle(
+            cs.secondary.copy(alpha = 0.07f),
+            radius = size.minDimension * 0.40f,
+            center = Offset(size.width * 0.25f, size.height * 0.90f)
+        )
+    }
+}
+
+@Composable
+private fun CalculatorTab(vm: CalcViewModel, st: UiState, glass: Boolean, backdrop: LayerBackdrop, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val l = stringsFor(st.settings.lang)
+    val nothingTheme = st.settings.nothingTheme
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
-    Box(
-        Modifier
+    Column(
+        modifier
             .fillMaxSize()
-            .background(cs.background)
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { ev ->
@@ -74,52 +130,99 @@ fun CalculatorScreen(vm: CalcViewModel, st: UiState) {
                 }
                 true
             }
+            .padding(horizontal = 14.dp)
     ) {
-        if (glass) GlassBackground(cs.primary, cs.tertiary, cs.secondary)
-
-        Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 14.dp)
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AssistChip(
-                    onClick = {
-                        val next = if (st.settings.angleMode == AngleMode.DEG) AngleMode.RAD else AngleMode.DEG
-                        vm.setSettings(st.settings.copy(angleMode = next))
-                    },
-                    label = { Text(if (st.settings.angleMode == AngleMode.DEG) l.deg else l.rad) }
+            AssistChip(
+                onClick = {
+                    val next = if (st.settings.angleMode == AngleMode.DEG) AngleMode.RAD else AngleMode.DEG
+                    vm.setSettings(st.settings.copy(angleMode = next))
+                },
+                label = { Text(if (st.settings.angleMode == AngleMode.DEG) l.deg else l.rad) }
+            )
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = { vm.toggleSci() }) {
+                Icon(
+                    Icons.Rounded.Functions, null,
+                    tint = if (st.sci) cs.primary else cs.onSurfaceVariant
                 )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { vm.toggleSci() }) {
+            }
+        }
+
+        Display(st, l, Modifier.weight(1f))
+
+        AnimatedVisibility(
+            visible = st.sci,
+            enter = expandVertically(spring(0.75f, 550f)) + fadeIn(),
+            exit = shrinkVertically(spring(0.9f, 700f)) + fadeOut()
+        ) {
+            SciPad(st.shift, glass, nothingTheme, backdrop) { vm.onKey(it) }
+        }
+
+        Keypad(glass, nothingTheme, backdrop) { vm.onKey(it) }
+        Spacer(Modifier.height(10.dp))
+    }
+}
+
+@Composable
+private fun CalcBottomBar(st: UiState, glass: Boolean, backdrop: LayerBackdrop, onSelect: (CalcTab) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val l = stringsFor(st.settings.lang)
+    val density = LocalDensity.current
+    val items = listOf(CalcTab.CALCULATOR, CalcTab.SETTINGS, CalcTab.ABOUT)
+    val barShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val barBlurPx = with(density) { 20.dp.toPx() }
+    val barLensHeightPx = with(density) { 16.dp.toPx() }
+    val barLensAmountPx = with(density) { 24.dp.toPx() }
+
+    NavigationBar(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (glass) Modifier.drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { barShape },
+                    effects = {
+                        blur(barBlurPx)
+                        lens(barLensHeightPx, barLensAmountPx)
+                        vibrancy()
+                    },
+                    onDrawSurface = {
+                        drawRect(cs.surfaceContainer.copy(alpha = 0.55f))
+                    }
+                ) else Modifier
+            ),
+        containerColor = if (glass) Color.Transparent else cs.surfaceContainer
+    ) {
+        items.forEach { tab ->
+            val selected = st.tab == tab
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(tab) },
+                icon = {
                     Icon(
-                        Icons.Rounded.Functions, null,
-                        tint = if (st.sci) cs.primary else cs.onSurfaceVariant
+                        when (tab) {
+                            CalcTab.CALCULATOR -> Icons.Rounded.Calculate
+                            CalcTab.SETTINGS -> Icons.Rounded.Settings
+                            CalcTab.ABOUT -> Icons.Rounded.Info
+                        },
+                        contentDescription = null
+                    )
+                },
+                label = {
+                    Text(
+                        when (tab) {
+                            CalcTab.CALCULATOR -> l.tabCalculator
+                            CalcTab.SETTINGS -> l.tabSettings
+                            CalcTab.ABOUT -> l.tabAbout
+                        }
                     )
                 }
-                IconButton(onClick = { vm.toggleSheet(true) }) {
-                    Icon(Icons.Rounded.Settings, null, tint = cs.onSurfaceVariant)
-                }
-            }
-
-            Display(st, l, Modifier.weight(1f))
-
-            AnimatedVisibility(
-                visible = st.sci,
-                enter = expandVertically(spring(0.75f, 550f)) + fadeIn(),
-                exit = shrinkVertically(spring(0.9f, 700f)) + fadeOut()
-            ) {
-                SciPad(st.shift, glass) { vm.onKey(it) }
-            }
-
-            Keypad(glass) { vm.onKey(it) }
-            Spacer(Modifier.height(14.dp))
+            )
         }
-    }
-
-    if (st.sheet) {
-        SettingsSheet(st.settings, l, onChange = { vm.setSettings(it) }, onDismiss = { vm.toggleSheet(false) })
     }
 }
 
@@ -163,12 +266,15 @@ private fun Display(st: UiState, l: Strings, modifier: Modifier) {
 }
 
 @Composable
-private fun Keypad(glass: Boolean, onKey: (String) -> Unit) {
+private fun Keypad(glass: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop, onKey: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         basicRows.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 row.forEach { key ->
-                    CalcButton(key, kindOf(key), glass, Modifier.weight(1f).height(70.dp), 26.sp) { onKey(key) }
+                    CalcButton(
+                        key, kindOf(key), glass, nothingTheme, backdrop,
+                        Modifier.weight(1f).height(70.dp), 26.sp
+                    ) { onKey(key) }
                 }
             }
         }
@@ -176,7 +282,7 @@ private fun Keypad(glass: Boolean, onKey: (String) -> Unit) {
 }
 
 @Composable
-private fun SciPad(shift: Boolean, glass: Boolean, onKey: (String) -> Unit) {
+private fun SciPad(shift: Boolean, glass: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop, onKey: (String) -> Unit) {
     val rows = listOf(
         listOf("2nd" to "2nd", "π" to "π", "e" to "e", "(" to "(", ")" to ")"),
         listOf(
@@ -198,7 +304,10 @@ private fun SciPad(shift: Boolean, glass: Boolean, onKey: (String) -> Unit) {
         rows.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (key, label) ->
-                    CalcButton(label, Kind.FN, glass, Modifier.weight(1f).height(50.dp), 16.sp) { onKey(key) }
+                    CalcButton(
+                        label, Kind.FN, glass, nothingTheme, backdrop,
+                        Modifier.weight(1f).height(50.dp), 16.sp
+                    ) { onKey(key) }
                 }
             }
         }
@@ -215,12 +324,12 @@ private fun kindOf(key: String): Kind = when {
 
 @Composable
 private fun CalcButton(
-    label: String, kind: Kind, glass: Boolean,
+    label: String, kind: Kind, glass: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop,
     modifier: Modifier, fontSize: androidx.compose.ui.unit.TextUnit,
     onClick: () -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
 
@@ -233,7 +342,7 @@ private fun CalcButton(
         spring(dampingRatio = 0.55f, stiffness = 700f), label = "radius"
     )
 
-    var bg = when (kind) {
+    val bg = when (kind) {
         Kind.NUM -> cs.surfaceContainerHigh
         Kind.OP -> cs.secondaryContainer
         Kind.FN -> cs.tertiaryContainer
@@ -247,70 +356,47 @@ private fun CalcButton(
         Kind.EQ -> cs.onPrimary
         Kind.DANGER -> cs.onErrorContainer
     }
-    
-    // Liquid Glass: more translucent with subtle border
-    if (glass && kind != Kind.EQ) {
-        bg = bg.copy(alpha = 0.35f)
-    }
-    
-    val border = if (glass) {
-        BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.6f))
-    } else null
+
+    val isGlass = glass && kind != Kind.EQ
+    val shape = RoundedCornerShape(radius)
+    val blurPx = with(density) { 10.dp.toPx() }
+    val lensHeightPx = with(density) { 12.dp.toPx() }
+    val lensAmountPx = with(density) { 20.dp.toPx() }
 
     Surface(
-        shape = RoundedCornerShape(radius),
-        color = bg,
+        shape = shape,
+        color = if (isGlass) Color.Transparent else bg,
         contentColor = fg,
-        border = border,
+        border = if (glass) BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.45f)) else null,
         modifier = modifier
+            .then(
+                if (isGlass) Modifier.drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { shape },
+                    effects = {
+                        blur(blurPx)
+                        lens(lensHeightPx, lensAmountPx)
+                        vibrancy()
+                    },
+                    onDrawSurface = {
+                        drawRect(bg.copy(alpha = 0.30f))
+                    }
+                ) else Modifier
+            )
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clickable(interactionSource = interaction, indication = null) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onClick()
             }
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(label, fontSize = fontSize, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(
+                label,
+                fontSize = fontSize,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                color = fg,
+                fontFamily = if (nothingTheme) FontFamily(Font(R.font.ndot55)) else FontFamily.Default
+            )
         }
-    }
-}
-
-@Composable
-private fun GlassBackground(a: Color, b: Color, c: Color) {
-    val tr = rememberInfiniteTransition(label = "bg")
-    val t by tr.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Reverse),
-        label = "t"
-    )
-    val t2 by tr.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(tween(15000, easing = LinearEasing), RepeatMode.Reverse),
-        label = "t2"
-    )
-    val bg = MaterialTheme.colorScheme.background
-    Canvas(Modifier.fillMaxSize().blur(80.dp)) {
-        drawRect(bg)
-        // Larger, more dynamic glass blobs
-        drawCircle(
-            a.copy(alpha = 0.60f),
-            size.minDimension * 0.65f,
-            Offset(size.width * (0.10f + 0.7f * t), size.height * 0.15f)
-        )
-        drawCircle(
-            b.copy(alpha = 0.50f),
-            size.minDimension * 0.55f,
-            Offset(size.width * (0.90f - 0.6f * t2), size.height * 0.40f)
-        )
-        drawCircle(
-            c.copy(alpha = 0.45f),
-            size.minDimension * 0.50f,
-            Offset(size.width * 0.25f, size.height * (0.80f + 0.15f * t))
-        )
-        drawCircle(
-            a.copy(alpha = 0.30f),
-            size.minDimension * 0.40f,
-            Offset(size.width * 0.70f, size.height * (0.10f + 0.3f * t2))
-        )
     }
 }

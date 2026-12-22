@@ -21,11 +21,13 @@
 
 - 🎨 **Material You 3** — dynamic color from your wallpaper (Android 12+)
 - 🖤 **Nothing Design** — monochrome black & white theme inspired by Nothing Phone
-- 🫧 **Liquid Glass** — animated blurred background + translucent panels
+- 🫧 **Liquid Glass** — Kyant0 Backdrop-powered refraction + translucent panels
 - 🧠 **Scientific mode** with `2nd` shift: inverse trig, `eˣ`, `10ˣ`
 - π, e, √, x², xʸ, n!, 1/x, %, brackets, implicit multiplication (`2π`, `3(4+1)`)
 - 📐 **DEG / RAD** toggle
 - ⚡ **Live result preview** as you type
+- 🗂 **3 tabs** — Calculator / Settings / About with a bottom navigation bar
+- ℹ️ **About tab** — license, author, Telegram channel and source code links
 - 🌍 **3 languages** — EN / RU / UA, instant switching
 - 🌗 Light / dark / auto theme + 8 custom accent colors
 - 🌀 Spring animations + haptic feedback

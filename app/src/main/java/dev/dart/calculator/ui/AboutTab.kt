@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.dart.calculator.BuildConfig
 import dev.dart.calculator.UiState
 
 private const val AUTHOR_URL = "https://t.me/narezzdev"
@@ -101,7 +102,7 @@ fun AboutTab(st: UiState, l: Strings, modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(24.dp))
         Text(
-            "${l.version} 1.1",
+            "${l.version} ${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.bodySmall,
             color = cs.onSurfaceVariant
         )

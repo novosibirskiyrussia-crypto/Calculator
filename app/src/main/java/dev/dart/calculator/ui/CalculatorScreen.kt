@@ -395,9 +395,11 @@ private fun CalcButton(
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clickable(interactionSource = interaction, indication = null) {
                 if (vibration) {
-                    vibrator?.vibrate(
-                        VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE)
-                    )
+                    runCatching {
+                        vibrator?.vibrate(
+                            VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE)
+                        )
+                    }
                 }
                 onClick()
             }

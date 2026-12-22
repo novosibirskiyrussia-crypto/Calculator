@@ -22,6 +22,7 @@ data class Settings(
     val accent: Int = ACCENTS[0],
     val glass: Boolean = true,
     val nothingTheme: Boolean = false,
+    val vibration: Boolean = true,
     val angleMode: AngleMode = AngleMode.DEG,
     val lang: Lang = Lang.RU
 )
@@ -37,6 +38,7 @@ class SettingsRepo(context: Context) {
         val accent = intPreferencesKey("accent")
         val glass = booleanPreferencesKey("glass")
         val nothingTheme = booleanPreferencesKey("nothing_theme")
+        val vibration = booleanPreferencesKey("vibration")
         val angle = stringPreferencesKey("angle")
         val lang = stringPreferencesKey("lang")
     }
@@ -49,6 +51,7 @@ class SettingsRepo(context: Context) {
             accent = p[K.accent] ?: d.accent,
             glass = p[K.glass] ?: d.glass,
             nothingTheme = p[K.nothingTheme] ?: d.nothingTheme,
+            vibration = p[K.vibration] ?: d.vibration,
             angleMode = runCatching { AngleMode.valueOf(p[K.angle]!!) }.getOrDefault(d.angleMode),
             lang = runCatching { Lang.valueOf(p[K.lang]!!) }.getOrDefault(d.lang)
         )
@@ -61,6 +64,7 @@ class SettingsRepo(context: Context) {
             it[K.accent] = s.accent
             it[K.glass] = s.glass
             it[K.nothingTheme] = s.nothingTheme
+            it[K.vibration] = s.vibration
             it[K.angle] = s.angleMode.name
             it[K.lang] = s.lang.name
         }

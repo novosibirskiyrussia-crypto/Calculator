@@ -9,6 +9,8 @@ import dev.dart.calculator.logic.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+enum class CalcTab { CALCULATOR, SETTINGS, ABOUT }
+
 data class UiState(
     val settings: Settings = Settings(),
     val expr: String = "",
@@ -17,7 +19,7 @@ data class UiState(
     val sci: Boolean = false,
     val shift: Boolean = false,
     val afterEquals: Boolean = false,
-    val sheet: Boolean = false
+    val tab: CalcTab = CalcTab.CALCULATOR
 )
 
 class CalcViewModel(app: Application) : AndroidViewModel(app) {
@@ -38,7 +40,7 @@ class CalcViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { repo.save(s) }
     }
 
-    fun toggleSheet(v: Boolean) = _state.update { it.copy(sheet = v) }
+    fun selectTab(tab: CalcTab) = _state.update { it.copy(tab = tab) }
     fun toggleSci() = _state.update { it.copy(sci = !it.sci) }
 
     fun onKey(key: String) {

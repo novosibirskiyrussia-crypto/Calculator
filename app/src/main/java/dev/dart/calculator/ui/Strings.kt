@@ -8,6 +8,10 @@ data class Strings(
     val dynamic: String, val accent: String, val language: String, val angle: String,
     val deg: String, val rad: String, val glass: String, val glassHint: String,
     val nothingTheme: String, val nothingHint: String,
+    val vibration: String, val vibrationHint: String,
+    val tabCalculator: String, val tabSettings: String, val tabAbout: String,
+    val license: String, val author: String, val channel: String, val sourceCode: String,
+    val licenseTapHint: String, val version: String,
     val errSyntax: String, val errZero: String, val errDomain: String, val errOverflow: String,
     val about: String
 )
@@ -16,6 +20,10 @@ private val EN = Strings(
     "Settings", "Theme", "Auto", "Light", "Dark", "Material You", "Accent", "Language", "Angle unit",
     "DEG", "RAD", "Liquid Glass", "Translucent panels over a blurred background",
     "Nothing Design", "Monochrome black & white theme",
+    "Vibration", "Vibrate on button press",
+    "Calculator", "Settings", "About",
+    "License", "Author", "Channel", "Source code",
+    "Tap to see the logo", "Version",
     "Invalid expression", "Division by zero", "Out of domain", "Number too large",
     "Material Calculator · GPL 3.0"
 )
@@ -23,6 +31,10 @@ private val RU = Strings(
     "Настройки", "Тема", "Авто", "Светлая", "Тёмная", "Material You", "Акцент", "Язык", "Углы",
     "Град", "Рад", "Liquid Glass", "Полупрозрачные панели поверх размытого фона",
     "Nothing Design", "Монохромная чёрно-белая тема",
+    "Вибрация", "Вибрация при нажатии кнопок",
+    "Калькулятор", "Настройки", "О калькуляторе",
+    "Лицензия", "Автор", "Канал", "Исходный код",
+    "Нажми, чтобы увидеть логотип", "Версия",
     "Ошибка выражения", "Деление на ноль", "Вне области определения", "Слишком большое число",
     "Material Calculator · GPL 3.0"
 )
@@ -30,6 +42,10 @@ private val UK = Strings(
     "Налаштування", "Тема", "Авто", "Світла", "Темна", "Material You", "Акцент", "Мова", "Кути",
     "Град", "Рад", "Liquid Glass", "Напівпрозорі панелі поверх розмитого фона",
     "Nothing Design", "Монохромна чорно-біла тема",
+    "Вібрація", "Вібрація при натисканні кнопок",
+    "Калькулятор", "Налаштування", "Про калькулятор",
+    "Ліцензія", "Автор", "Канал", "Вихідний код",
+    "Натисни, щоб побачити логотип", "Версія",
     "Помилка виразу", "Ділення на нуль", "Поза областю визначення", "Занадто велике число",
     "Material Calculator · GPL 3.0"
 )

@@ -42,5 +42,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.datastore:datastore-preferences:1.2.0")
-    implementation("com.github.skydoves:cloudy:1.0.0-alpha01")
+    implementation("io.github.kyant0:backdrop:2.0.1")
 }

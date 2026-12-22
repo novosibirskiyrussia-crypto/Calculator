@@ -78,13 +78,6 @@ fun SettingsTab(
             }
         }
 
-        ToggleRow(l.vibration, s.vibration) { onChange(s.copy(vibration = it)) }
-        Text(
-            l.vibrationHint,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
         Section(l.language)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Lang.entries.forEach { lang ->

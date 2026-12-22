@@ -1,8 +1,5 @@
 package dev.dart.calculator.ui
 
-import android.content.Context
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -27,7 +24,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -107,7 +103,6 @@ private fun MaterialYouBackground(cs: ColorScheme, modifier: Modifier = Modifier
 private fun CalculatorTab(vm: CalcViewModel, st: UiState, glass: Boolean, backdrop: LayerBackdrop, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val l = stringsFor(st.settings.lang)
-    val vibration = st.settings.vibration
     val nothingTheme = st.settings.nothingTheme
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -164,10 +159,10 @@ private fun CalculatorTab(vm: CalcViewModel, st: UiState, glass: Boolean, backdr
             enter = expandVertically(spring(0.75f, 550f)) + fadeIn(),
             exit = shrinkVertically(spring(0.9f, 700f)) + fadeOut()
         ) {
-            SciPad(st.shift, glass, vibration, nothingTheme, backdrop) { vm.onKey(it) }
+            SciPad(st.shift, glass, nothingTheme, backdrop) { vm.onKey(it) }
         }
 
-        Keypad(glass, vibration, nothingTheme, backdrop) { vm.onKey(it) }
+        Keypad(glass, nothingTheme, backdrop) { vm.onKey(it) }
         Spacer(Modifier.height(10.dp))
     }
 }
@@ -271,13 +266,13 @@ private fun Display(st: UiState, l: Strings, modifier: Modifier) {
 }
 
 @Composable
-private fun Keypad(glass: Boolean, vibration: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop, onKey: (String) -> Unit) {
+private fun Keypad(glass: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop, onKey: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         basicRows.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 row.forEach { key ->
                     CalcButton(
-                        key, kindOf(key), glass, vibration, nothingTheme, backdrop,
+                        key, kindOf(key), glass, nothingTheme, backdrop,
                         Modifier.weight(1f).height(70.dp), 26.sp
                     ) { onKey(key) }
                 }
@@ -287,7 +282,7 @@ private fun Keypad(glass: Boolean, vibration: Boolean, nothingTheme: Boolean, ba
 }
 
 @Composable
-private fun SciPad(shift: Boolean, glass: Boolean, vibration: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop, onKey: (String) -> Unit) {
+private fun SciPad(shift: Boolean, glass: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop, onKey: (String) -> Unit) {
     val rows = listOf(
         listOf("2nd" to "2nd", "π" to "π", "e" to "e", "(" to "(", ")" to ")"),
         listOf(
@@ -310,7 +305,7 @@ private fun SciPad(shift: Boolean, glass: Boolean, vibration: Boolean, nothingTh
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (key, label) ->
                     CalcButton(
-                        label, Kind.FN, glass, vibration, nothingTheme, backdrop,
+                        label, Kind.FN, glass, nothingTheme, backdrop,
                         Modifier.weight(1f).height(50.dp), 16.sp
                     ) { onKey(key) }
                 }
@@ -329,15 +324,11 @@ private fun kindOf(key: String): Kind = when {
 
 @Composable
 private fun CalcButton(
-    label: String, kind: Kind, glass: Boolean, vibration: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop,
+    label: String, kind: Kind, glass: Boolean, nothingTheme: Boolean, backdrop: LayerBackdrop,
     modifier: Modifier, fontSize: androidx.compose.ui.unit.TextUnit,
     onClick: () -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
-    val context = LocalContext.current
-    val vibrator = remember {
-        context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-    }
     val density = LocalDensity.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -394,13 +385,6 @@ private fun CalcButton(
             )
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clickable(interactionSource = interaction, indication = null) {
-                if (vibration) {
-                    runCatching {
-                        vibrator?.vibrate(
-                            VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE)
-                        )
-                    }
-                }
                 onClick()
             }
     ) {

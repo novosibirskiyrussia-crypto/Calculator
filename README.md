@@ -26,7 +26,6 @@
 - π, e, √, x², xʸ, n!, 1/x, %, brackets, implicit multiplication (`2π`, `3(4+1)`)
 - 📐 **DEG / RAD** toggle
 - ⚡ **Live result preview** as you type
-- 📳 **Vibration** on button press (toggleable in settings)
 - 🗂 **3 tabs** — Calculator / Settings / About with a bottom navigation bar
 - ℹ️ **About tab** — license, author, Telegram channel and source code links
 - 🌍 **3 languages** — EN / RU / UA, instant switching

@@ -44,10 +44,14 @@ fun SettingsTab(
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            ToggleRow(l.dynamic, s.dynamic) { onChange(s.copy(dynamic = it)) }
+            ToggleRow(l.dynamic, s.dynamic) {
+                onChange(s.copy(dynamic = it, nothingTheme = if (it) false else s.nothingTheme))
+            }
         }
 
-        ToggleRow(l.nothingTheme, s.nothingTheme) { onChange(s.copy(nothingTheme = it)) }
+        ToggleRow(l.nothingTheme, s.nothingTheme) {
+            onChange(s.copy(nothingTheme = it, dynamic = if (it) false else s.dynamic))
+        }
         Text(
             l.nothingHint,
             style = MaterialTheme.typography.bodySmall,
@@ -81,7 +85,8 @@ fun SettingsTab(
         Section(l.language)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Lang.entries.forEach { lang ->
-                FilterChip(s.lang == lang, { onChange(s.copy(lang = lang)) }, { Text(lang.name) })
+                val label = if (lang == Lang.UK) "UA" else lang.name
+                FilterChip(s.lang == lang, { onChange(s.copy(lang = lang)) }, { Text(label) })
             }
         }
 

@@ -4,6 +4,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -11,13 +12,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -38,9 +39,16 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
+import com.styropyr0.prismal.PrismalBackdrop
+import com.styropyr0.prismal.components.LocalPrismalBottomTabHighlightedIndex
+import com.styropyr0.prismal.components.PrismalGlassBottomTab
+import com.styropyr0.prismal.components.PrismalGlassBottomTabs
+import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
 import dev.dart.calculator.CalcTab
 import dev.dart.calculator.CalcViewModel
 import dev.dart.calculator.UiState
+import dev.dart.calculator.data.ThemeMode
 import dev.dart.calculator.logic.AngleMode
 
 private enum class Kind { NUM, OP, FN, EQ, DANGER }
@@ -58,20 +66,44 @@ fun CalculatorScreen(vm: CalcViewModel, st: UiState) {
     val cs = MaterialTheme.colorScheme
     val glass = st.settings.glass
     val backdrop = rememberLayerBackdrop()
+    val prismalBackdrop = rememberPrismalGlassLayer()
 
     Box(Modifier.fillMaxSize().background(cs.background)) {
-        MaterialYouBackground(cs, Modifier.layerBackdrop(backdrop))
+        MaterialYouBackground(
+            cs,
+            Modifier.layerBackdrop(backdrop).prismalGlassLayer(prismalBackdrop)
+        )
 
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            when (st.tab) {
-                CalcTab.CALCULATOR -> CalculatorTab(vm, st, glass, backdrop, Modifier.weight(1f))
-                CalcTab.SETTINGS -> SettingsTab(
-                    st.settings, stringsFor(st.settings.lang),
-                    onChange = { vm.setSettings(it) }, modifier = Modifier.weight(1f)
-                )
-                CalcTab.ABOUT -> AboutTab(st, stringsFor(st.settings.lang), Modifier.weight(1f))
+            AnimatedContent(
+                targetState = st.tab,
+                modifier = Modifier.weight(1f),
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(220)) + slideInHorizontally { it / 10 } togetherWith
+                        fadeOut(animationSpec = tween(140)) + slideOutHorizontally { -it / 10 }
+                },
+                label = "tabTransition"
+            ) { tab ->
+                when (tab) {
+                    CalcTab.CALCULATOR -> CalculatorTab(
+                        vm, st, glass, backdrop, Modifier.fillMaxSize()
+                    )
+                    CalcTab.HISTORY -> HistoryTab(
+                        st.history, stringsFor(st.settings.lang),
+                        onReuse = { vm.reuseHistory(it) },
+                        onClear = { vm.clearHistory() },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    CalcTab.SETTINGS -> SettingsTab(
+                        st.settings, stringsFor(st.settings.lang),
+                        onChange = { vm.setSettings(it) }, modifier = Modifier.fillMaxSize()
+                    )
+                    CalcTab.ABOUT -> AboutTab(
+                        st, stringsFor(st.settings.lang), Modifier.fillMaxSize()
+                    )
+                }
             }
-            CalcBottomBar(st, glass, backdrop) { vm.selectTab(it) }
+            CalcBottomBar(st, glass, prismalBackdrop) { vm.selectTab(it) }
         }
     }
 }
@@ -168,62 +200,91 @@ private fun CalculatorTab(vm: CalcViewModel, st: UiState, glass: Boolean, backdr
 }
 
 @Composable
-private fun CalcBottomBar(st: UiState, glass: Boolean, backdrop: LayerBackdrop, onSelect: (CalcTab) -> Unit) {
+private fun CalcBottomBar(
+    st: UiState,
+    glass: Boolean,
+    backdrop: PrismalBackdrop,
+    onSelect: (CalcTab) -> Unit
+) {
     val cs = MaterialTheme.colorScheme
     val l = stringsFor(st.settings.lang)
-    val density = LocalDensity.current
-    val items = listOf(CalcTab.CALCULATOR, CalcTab.SETTINGS, CalcTab.ABOUT)
-    val barShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    val barBlurPx = with(density) { 20.dp.toPx() }
-    val barLensHeightPx = with(density) { 16.dp.toPx() }
-    val barLensAmountPx = with(density) { 24.dp.toPx() }
+    val items = CalcTab.entries
+    val dark = when (st.settings.themeMode) {
+        ThemeMode.AUTO -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
 
-    NavigationBar(
+    if (!glass) {
+        NavigationBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 8.dp),
+            containerColor = cs.surfaceContainer
+        ) {
+            items.forEach { tab ->
+                val label = when (tab) {
+                    CalcTab.CALCULATOR -> l.tabCalculator
+                    CalcTab.HISTORY -> l.history
+                    CalcTab.SETTINGS -> l.tabSettings
+                    CalcTab.ABOUT -> l.tabAbout
+                }
+                NavigationBarItem(
+                    selected = st.tab == tab,
+                    onClick = { onSelect(tab) },
+                    icon = { Icon(tabIcon(tab), contentDescription = label) },
+                    label = { Text(label, maxLines = 1, softWrap = false) }
+                )
+            }
+        }
+        return
+    }
+
+    PrismalGlassBottomTabs(
+        selectedTabIndex = { st.tab.ordinal },
+        onTabSelected = { index -> items.getOrNull(index)?.let(onSelect) },
+        backdrop = backdrop,
+        tabsCount = items.size,
         modifier = Modifier
             .fillMaxWidth()
-            .then(
-                if (glass) Modifier.drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { barShape },
-                    effects = {
-                        blur(barBlurPx)
-                        lens(barLensHeightPx, barLensAmountPx)
-                        vibrancy()
-                    },
-                    onDrawSurface = {
-                        drawRect(cs.surfaceContainer.copy(alpha = 0.55f))
-                    }
-                ) else Modifier
-            ),
-        containerColor = if (glass) Color.Transparent else cs.surfaceContainer
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 8.dp),
+        tintDropletContent = false,
+        hapticFeedback = false,
+        isLightTheme = !dark
     ) {
         items.forEach { tab ->
-            val selected = st.tab == tab
-            NavigationBarItem(
-                selected = selected,
-                onClick = { onSelect(tab) },
-                icon = {
-                    Icon(
-                        when (tab) {
-                            CalcTab.CALCULATOR -> Icons.Rounded.Calculate
-                            CalcTab.SETTINGS -> Icons.Rounded.Settings
-                            CalcTab.ABOUT -> Icons.Rounded.Info
-                        },
-                        contentDescription = null
-                    )
-                },
-                label = {
-                    Text(
-                        when (tab) {
-                            CalcTab.CALCULATOR -> l.tabCalculator
-                            CalcTab.SETTINGS -> l.tabSettings
-                            CalcTab.ABOUT -> l.tabAbout
-                        }
-                    )
-                }
-            )
+            val label = when (tab) {
+                CalcTab.CALCULATOR -> l.tabCalculator
+                CalcTab.HISTORY -> l.history
+                CalcTab.SETTINGS -> l.tabSettings
+                CalcTab.ABOUT -> l.tabAbout
+            }
+            val highlighted = LocalPrismalBottomTabHighlightedIndex.current() == tab.ordinal
+            PrismalGlassBottomTab(onClick = { onSelect(tab) }) {
+                Icon(
+                    tabIcon(tab),
+                    contentDescription = label,
+                    tint = if (highlighted) cs.onSurface else cs.onSurfaceVariant
+                )
+                Text(
+                    label,
+                    color = if (highlighted) cs.onSurface else cs.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
     }
+}
+
+private fun tabIcon(tab: CalcTab) = when (tab) {
+    CalcTab.CALCULATOR -> Icons.Rounded.Calculate
+    CalcTab.HISTORY -> Icons.Rounded.History
+    CalcTab.SETTINGS -> Icons.Rounded.Settings
+    CalcTab.ABOUT -> Icons.Rounded.Info
 }
 
 @Composable
@@ -249,7 +310,10 @@ private fun Display(st: UiState, l: Strings, modifier: Modifier) {
             Text(
                 st.expr.ifEmpty { "0" },
                 fontSize = size, fontWeight = FontWeight.Light,
-                color = cs.onSurface, maxLines = 1, softWrap = false
+                color = cs.onSurface, maxLines = 1, softWrap = false,
+                fontFamily = if (st.settings.nothingTheme) {
+                    FontFamily(Font(R.font.ndot57))
+                } else FontFamily.Default
             )
         }
         AnimatedVisibility(st.preview.isNotEmpty()) {

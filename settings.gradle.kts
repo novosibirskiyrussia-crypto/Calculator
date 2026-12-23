@@ -11,3 +11,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "MaterialCalculator"
 include(":app")
+include(":Prismal")

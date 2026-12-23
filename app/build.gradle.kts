@@ -12,8 +12,8 @@ android {
         applicationId = "com.narezz.zmcalculator"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     buildTypes {
@@ -46,4 +46,5 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.datastore:datastore-preferences:1.2.0")
     implementation("io.github.kyant0:backdrop:2.0.1")
+    implementation(project(":Prismal"))
 }

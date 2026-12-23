@@ -64,7 +64,6 @@ import com.styropyr0.prismal.interactive.PrismalPressRipple
 import com.styropyr0.prismal.depth.PrismalDepthInset
 import com.styropyr0.prismal.depth.PrismalDepthShadow
 import com.styropyr0.prismal.shapes.PrismalCapsule
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -167,9 +166,7 @@ fun PrismalGlassBottomTabs(
 
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val animationScope = rememberCoroutineScope()
-        var currentIndex by remember(selectedTabIndex) {
-            mutableIntStateOf(selectedTabIndex())
-        }
+        var currentIndex by remember { mutableIntStateOf(selectedTabIndex()) }
         var dragHighlightIndex by remember { mutableStateOf<Int?>(null) }
         val highlightedTabIndex = dragHighlightIndex ?: selectedTabIndex()
         val dampedDragAnimation = remember(animationScope, tabsCount, tabWidth, isLtr) {
@@ -187,6 +184,7 @@ fun PrismalGlassBottomTabs(
                     val targetIndex = targetValue.fastRoundToInt().coerceIn(0, tabsCount - 1)
                     dragHighlightIndex = targetIndex
                     currentIndex = targetIndex
+                    onTabSelected(targetIndex)
                     animateToValue(targetIndex.toFloat())
                     animationScope.launch {
                         offsetAnimation.animateTo(
@@ -215,20 +213,13 @@ fun PrismalGlassBottomTabs(
                 .drop(1)
                 .collect { haptics.tick() }
         }
-        LaunchedEffect(selectedTabIndex) {
-            snapshotFlow { selectedTabIndex() }
-                .collectLatest { index ->
-                    currentIndex = index
-                    dragHighlightIndex = null
-                }
-        }
-        LaunchedEffect(dampedDragAnimation) {
-            snapshotFlow { currentIndex }
-                .drop(1)
-                .collectLatest { index ->
-                    dampedDragAnimation.animateToValue(index.toFloat())
-                    onTabSelected(index)
-                }
+        LaunchedEffect(selectedTabIndex()) {
+            val index = selectedTabIndex()
+            if (index != currentIndex) {
+                currentIndex = index
+                dampedDragAnimation.animateToValue(index.toFloat())
+            }
+            dragHighlightIndex = null
         }
 
         val lensAvailable = PrismalGlass.pipeline == PrismalGlassPipeline.Liquid

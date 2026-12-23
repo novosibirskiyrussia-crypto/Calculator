@@ -4,10 +4,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Calculate
@@ -19,7 +19,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -40,9 +39,16 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
+import com.styropyr0.prismal.PrismalBackdrop
+import com.styropyr0.prismal.components.LocalPrismalBottomTabHighlightedIndex
+import com.styropyr0.prismal.components.PrismalGlassBottomTab
+import com.styropyr0.prismal.components.PrismalGlassBottomTabs
+import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
 import dev.dart.calculator.CalcTab
 import dev.dart.calculator.CalcViewModel
 import dev.dart.calculator.UiState
+import dev.dart.calculator.data.ThemeMode
 import dev.dart.calculator.logic.AngleMode
 
 private enum class Kind { NUM, OP, FN, EQ, DANGER }
@@ -60,9 +66,13 @@ fun CalculatorScreen(vm: CalcViewModel, st: UiState) {
     val cs = MaterialTheme.colorScheme
     val glass = st.settings.glass
     val backdrop = rememberLayerBackdrop()
+    val prismalBackdrop = rememberPrismalGlassLayer()
 
     Box(Modifier.fillMaxSize().background(cs.background)) {
-        MaterialYouBackground(cs, Modifier.layerBackdrop(backdrop))
+        MaterialYouBackground(
+            cs,
+            Modifier.layerBackdrop(backdrop).prismalGlassLayer(prismalBackdrop)
+        )
 
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             AnimatedContent(
@@ -93,7 +103,7 @@ fun CalculatorScreen(vm: CalcViewModel, st: UiState) {
                     )
                 }
             }
-            CalcBottomBar(st, glass, backdrop) { vm.selectTab(it) }
+            CalcBottomBar(st, glass, prismalBackdrop) { vm.selectTab(it) }
         }
     }
 }
@@ -190,124 +200,91 @@ private fun CalculatorTab(vm: CalcViewModel, st: UiState, glass: Boolean, backdr
 }
 
 @Composable
-private fun CalcBottomBar(st: UiState, glass: Boolean, backdrop: LayerBackdrop, onSelect: (CalcTab) -> Unit) {
+private fun CalcBottomBar(
+    st: UiState,
+    glass: Boolean,
+    backdrop: PrismalBackdrop,
+    onSelect: (CalcTab) -> Unit
+) {
     val cs = MaterialTheme.colorScheme
     val l = stringsFor(st.settings.lang)
-    val density = LocalDensity.current
     val items = CalcTab.entries
-    val barShape = RoundedCornerShape(32.dp)
-    val barBlurPx = with(density) { 20.dp.toPx() }
-    val barLensHeightPx = with(density) { 16.dp.toPx() }
-    val barLensAmountPx = with(density) { 24.dp.toPx() }
-    val selectedBlurPx = with(density) { 14.dp.toPx() }
-    val selectedLensHeightPx = with(density) { 12.dp.toPx() }
-    val selectedLensAmountPx = with(density) { 20.dp.toPx() }
+    val dark = when (st.settings.themeMode) {
+        ThemeMode.AUTO -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
 
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 8.dp)
-            .background(if (glass) Color.Transparent else cs.surfaceContainer, barShape)
-            .then(
-                if (glass) Modifier.drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { barShape },
-                    effects = {
-                        blur(barBlurPx)
-                        lens(barLensHeightPx, barLensAmountPx)
-                        vibrancy()
-                    },
-                    onDrawSurface = {
-                        drawRect(cs.surfaceContainer.copy(alpha = 0.72f))
-                    }
-                ) else Modifier
-            )
-    ) {
-        Row(
-            Modifier.fillMaxWidth().height(72.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
+    if (!glass) {
+        NavigationBar(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 8.dp),
+            containerColor = cs.surfaceContainer
         ) {
             items.forEach { tab ->
-                val selected = st.tab == tab
                 val label = when (tab) {
                     CalcTab.CALCULATOR -> l.tabCalculator
                     CalcTab.HISTORY -> l.history
                     CalcTab.SETTINGS -> l.tabSettings
                     CalcTab.ABOUT -> l.tabAbout
                 }
-                val icon = when (tab) {
-                    CalcTab.CALCULATOR -> Icons.Rounded.Calculate
-                    CalcTab.HISTORY -> Icons.Rounded.History
-                    CalcTab.SETTINGS -> Icons.Rounded.Settings
-                    CalcTab.ABOUT -> Icons.Rounded.Info
-                }
-                val selectedOffset by animateDpAsState(
-                    targetValue = if (selected) (-10).dp else 0.dp,
-                    animationSpec = spring(dampingRatio = 0.65f, stiffness = 700f),
-                    label = "selectedTabOffset"
+                NavigationBarItem(
+                    selected = st.tab == tab,
+                    onClick = { onSelect(tab) },
+                    icon = { Icon(tabIcon(tab), contentDescription = label) },
+                    label = { Text(label, maxLines = 1, softWrap = false) }
                 )
+            }
+        }
+        return
+    }
 
-                Box(
-                    Modifier.weight(1f).height(72.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (selected) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (glass) Color.Transparent else cs.surfaceContainerHighest,
-                            border = if (glass) {
-                                BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.45f))
-                            } else null,
-                            modifier = Modifier
-                                .offset(y = selectedOffset)
-                                .size(76.dp)
-                                .then(
-                                    if (glass) Modifier.drawBackdrop(
-                                        backdrop = backdrop,
-                                        shape = { CircleShape },
-                                        effects = {
-                                            blur(selectedBlurPx)
-                                            lens(selectedLensHeightPx, selectedLensAmountPx)
-                                            vibrancy()
-                                        },
-                                        onDrawSurface = {
-                                            drawRect(cs.surfaceContainerHigh.copy(alpha = 0.72f))
-                                        }
-                                    ) else Modifier
-                                )
-                                .clickable { onSelect(tab) }
-                        ) {
-                            Column(
-                                Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    icon,
-                                    contentDescription = label,
-                                    tint = cs.onSurface,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Text(
-                                    label,
-                                    color = cs.onSurface,
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    } else {
-                        IconButton(onClick = { onSelect(tab) }) {
-                            Icon(icon, contentDescription = label, tint = cs.onSurfaceVariant)
-                        }
-                    }
-                }
+    PrismalGlassBottomTabs(
+        selectedTabIndex = { st.tab.ordinal },
+        onTabSelected = { index -> items.getOrNull(index)?.let(onSelect) },
+        backdrop = backdrop,
+        tabsCount = items.size,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 8.dp),
+        tintDropletContent = false,
+        hapticFeedback = false,
+        isLightTheme = !dark
+    ) {
+        items.forEach { tab ->
+            val label = when (tab) {
+                CalcTab.CALCULATOR -> l.tabCalculator
+                CalcTab.HISTORY -> l.history
+                CalcTab.SETTINGS -> l.tabSettings
+                CalcTab.ABOUT -> l.tabAbout
+            }
+            val highlighted = LocalPrismalBottomTabHighlightedIndex.current() == tab.ordinal
+            PrismalGlassBottomTab(onClick = { onSelect(tab) }) {
+                Icon(
+                    tabIcon(tab),
+                    contentDescription = label,
+                    tint = if (highlighted) cs.onSurface else cs.onSurfaceVariant
+                )
+                Text(
+                    label,
+                    color = if (highlighted) cs.onSurface else cs.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
     }
+}
+
+private fun tabIcon(tab: CalcTab) = when (tab) {
+    CalcTab.CALCULATOR -> Icons.Rounded.Calculate
+    CalcTab.HISTORY -> Icons.Rounded.History
+    CalcTab.SETTINGS -> Icons.Rounded.Settings
+    CalcTab.ABOUT -> Icons.Rounded.Info
 }
 
 @Composable
